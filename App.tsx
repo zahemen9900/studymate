@@ -156,12 +156,12 @@ const OnboardingModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
                         </div>
                         <div className="flex items-center gap-4">
                             {step > 1 && <button onClick={handleBack} className="px-4 py-2 text-sm font-semibold text-gray-300 hover:text-white transition-colors">Back</button>}
-                            {step < 3 && <button onClick={handleNext} className="px-5 py-2 bg-primary-600 text-white font-bold rounded-lg hover:bg-primary-700 transition-all">Next</button>}
-                            {step === 3 && <button onClick={onClose} className="px-5 py-2 bg-primary-600 text-white font-bold rounded-lg hover:bg-primary-700 transition-all">Let's Get Started!</button>}
+                            {step < 3 && <button onClick={handleNext} className="px-5 py-2.5 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-all">Next</button>}
+                            {step === 3 && <button onClick={onClose} className="px-5 py-2.5 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-all">Let's Get Started!</button>}
                         </div>
                     </footer>
                 </div>
-                 <button onClick={onClose} className="absolute top-3 right-3 p-2 rounded-md text-gray-500 hover:text-white hover:bg-white/10 z-20">
+                 <button onClick={onClose} className="absolute top-3 right-3 p-2 rounded-xl text-gray-500 hover:text-white hover:bg-white/10 z-20">
                     <XIcon className="w-5 h-5" />
                 </button>
             </div>
@@ -182,6 +182,7 @@ const App: React.FC = () => {
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
     const [userSettings, setUserSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+    const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
     const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
 
@@ -200,14 +201,14 @@ const App: React.FC = () => {
                 if (Array.isArray(parsedSessions) && parsedSessions.length > 0) {
                     setSessions(parsedSessions);
                     setActiveSessionId(parsedSessions[0].id);
-                    setIsStarted(true); // If there are sessions, we should start the app
                 }
             }
-             if (savedSettings) {
+            if (savedSettings) {
                 setUserSettings(JSON.parse(savedSettings));
-            } else {
-                setIsOnboardingOpen(true);
             }
+
+            const onboardingCompleted = localStorage.getItem('hasCompletedOnboarding') === 'true';
+            setHasCompletedOnboarding(onboardingCompleted);
 
         } catch (e) {
             console.error("Failed to load data from localStorage", e);
@@ -225,8 +226,17 @@ const App: React.FC = () => {
 
      // Save settings to localStorage whenever they change
     useEffect(() => {
+        if (!hasCompletedOnboarding) return;
         localStorage.setItem('userSettings', JSON.stringify(userSettings));
-    }, [userSettings]);
+    }, [userSettings, hasCompletedOnboarding]);
+
+    // Whenever the main app starts, show onboarding for brand-new users
+    useEffect(() => {
+        if (!isStarted || hasCompletedOnboarding) return;
+        if (!isOnboardingOpen) {
+            setIsOnboardingOpen(true);
+        }
+    }, [isStarted, isOnboardingOpen, hasCompletedOnboarding]);
     
     // Clean up object URLs for file previews to prevent memory leaks
     useEffect(() => {
@@ -342,9 +352,12 @@ const App: React.FC = () => {
     const handleSignOut = () => {
         localStorage.removeItem('chatSessions');
         localStorage.removeItem('userSettings');
+        localStorage.removeItem('hasCompletedOnboarding');
         setSessions([]);
         setActiveSessionId(null);
         setUserSettings(DEFAULT_SETTINGS);
+        setHasCompletedOnboarding(false);
+        setIsOnboardingOpen(false);
         setIsStarted(false);
     };
 
@@ -493,13 +506,23 @@ const App: React.FC = () => {
     }, [activeSessionId, sessions]);
 
     const handleOnboardingFinish = () => {
+        setHasCompletedOnboarding(true);
+        localStorage.setItem('hasCompletedOnboarding', 'true');
         localStorage.setItem('userSettings', JSON.stringify(userSettings));
         setIsOnboardingOpen(false);
         setIsStarted(true);
     };
+    
+    const handleLandingStart = () => {
+        setIsStarted(true);
+        // Show onboarding for brand-new users
+        if (!hasCompletedOnboarding) {
+            setIsOnboardingOpen(true);
+        }
+    };
 
-    if (!isStarted && !isOnboardingOpen) {
-        return <LandingPage onStart={() => setIsStarted(true)} />;
+    if (!isStarted) {
+        return <LandingPage onStart={handleLandingStart} />;
     }
 
     const hasConversationStarted = activeSessionId !== null && messages.length > 0;
@@ -541,14 +564,20 @@ const App: React.FC = () => {
                     </button>
                 </header>
 
-                <main className={`flex-1 overflow-y-auto ${hasConversationStarted ? 'p-4 md:p-6 space-y-6' : 'flex flex-col justify-center'}`}>
+                <main className={`flex-1 overflow-y-auto ${hasConversationStarted ? 'p-4 md:p-6 space-y-6' : 'flex flex-col justify-center relative'}`}>
                     {!hasConversationStarted ? (
-                        <div className="text-center w-full max-w-2xl mx-auto animate-fade-in">
-                            <div className="inline-block p-4 bg-surface rounded-full mb-6">
+                        <div className="text-center w-full max-w-2xl mx-auto animate-fade-in relative z-10">
+                            {/* Subtle gradient glow background */}
+                            <div className="absolute inset-0 -z-10 flex items-center justify-center">
+                                <div className="w-[600px] h-[300px] bg-gradient-to-r from-primary-500/10 via-purple-500/10 to-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+                            </div>
+                            <div className="inline-block p-4 bg-surface rounded-full mb-6 shadow-lg shadow-primary-500/20">
                                 <SparklesIcon className="w-10 h-10 text-primary-400" />
                             </div>
-                            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-8">
-                               {greeting}
+                            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-8">
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-100 to-gray-300">
+                                    {greeting}
+                                </span>
                             </h1>
                         </div>
                     ) : (

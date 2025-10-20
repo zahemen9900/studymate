@@ -49,8 +49,9 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, isLoading, hasStar
     return (
         <form 
             onSubmit={handleSubmit}
-            className={`relative flex items-end space-x-2 p-2 rounded-2xl bg-surface/70 backdrop-blur-sm border border-white/10 shadow-2xl shadow-black/20
-                transition-all duration-300 ${hasStarted ? 'animate-slide-up' : 'animate-fade-in [animation-delay:0.1s]'}`}
+            className={`relative flex items-end space-x-2 p-2 rounded-2xl bg-surface/80 backdrop-blur-md border border-white/10 shadow-2xl shadow-black/30
+                transition-all duration-300 hover:border-primary-500/30 hover:shadow-primary-500/10 focus-within:border-primary-500/50 focus-within:shadow-primary-500/20
+                ${hasStarted ? 'animate-slide-up' : 'animate-fade-in [animation-delay:0.1s]'}`}
         >
              <input
                 type="file"
@@ -64,7 +65,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, isLoading, hasStar
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isLoading || fileCount >= maxFiles}
-                className="p-2 text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-2 text-gray-400 hover:text-primary-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Attach files"
             >
                 <PlusCircleIcon className="w-7 h-7" />
@@ -83,7 +84,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, isLoading, hasStar
             <button
                 type="submit"
                 disabled={isLoading || (!text.trim() && fileCount === 0)}
-                className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-600 text-white transition-colors duration-200 hover:bg-primary-700 disabled:bg-primary-800/50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-br from-primary-600 to-primary-700 text-white transition-all duration-200 hover:from-primary-500 hover:to-primary-600 hover:scale-105 hover:shadow-lg hover:shadow-primary-500/50 disabled:from-primary-800/50 disabled:to-primary-900/50 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none"
                 aria-label="Send message"
             >
                 {isLoading ? (

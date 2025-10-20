@@ -54,20 +54,20 @@ const Flashcards: React.FC<FlashcardsProps> = ({ flashcardData }) => {
                 <button
                     onClick={(e) => { e.stopPropagation(); handlePrev(); }}
                     disabled={currentIndex === 0}
-                    className="px-5 py-2 bg-surface text-white rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-5 py-2.5 bg-surface text-white rounded-xl hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     Prev
                 </button>
                 <button
                     onClick={(e) => { e.stopPropagation(); setIsFlipped(!isFlipped); }}
-                    className="text-primary-300 font-semibold px-4 py-2 rounded-lg hover:bg-surface/50 transition-colors"
+                    className="text-primary-300 font-semibold px-4 py-2.5 rounded-xl hover:bg-surface/50 transition-colors"
                 >
                     Tap to Flip
                 </button>
                 <button
                     onClick={(e) => { e.stopPropagation(); handleNext(); }}
                     disabled={currentIndex === flashcardData.cards.length - 1}
-                    className="px-5 py-2 bg-surface text-white rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-5 py-2.5 bg-surface text-white rounded-xl hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     Next
                 </button>

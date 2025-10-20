@@ -4,16 +4,13 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 import { StudyNotesData } from '../types';
 import { generateSpeech } from '../services/geminiService';
 import { decode, decodeAudioData } from '../utils/audioUtils';
 import AudioMiniPlayer from './AudioMiniPlayer';
 import { ExpandIcon, XIcon, DownloadIcon, FileTextIcon, FileWordIcon, SpeakerIcon } from './Icons';
-
-// Declare global variables from CDN scripts for TypeScript
-declare var jspdf: any;
-declare var html2canvas: any;
-declare var htmlToDocx: any;
 
 interface StudyNotesProps {
     notes: StudyNotesData;
@@ -80,27 +77,15 @@ const StudyNotes: React.FC<StudyNotesProps> = ({ notes }) => {
 
         try {
             if (type === 'pdf') {
-                const { jsPDF } = jspdf;
                 const canvas = await html2canvas(contentRef.current, { scale: 2, backgroundColor: '#1A1A1A', useCORS: true });
                 const imgData = canvas.toDataURL('image/png');
                 const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
                 pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
                 pdf.save(`${notes.title.replace(/ /g, '_')}.pdf`);
             } else { // word
-                const htmlToDocxLib = (window as any).htmlToDocx;
-                 if (typeof htmlToDocxLib === 'undefined') {
-                    throw new Error("html-to-docx library not loaded.");
-                }
-                const contentHtml = contentRef.current.innerHTML;
-                const fileBuffer = await htmlToDocxLib.asBlob(contentHtml);
-                const url = URL.createObjectURL(fileBuffer);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${notes.title.replace(/ /g, '_')}.docx`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                // TODO: Implement proper Word export with a compatible library
+                // html-docx-js has compatibility issues with Vite
+                throw new Error('Word export temporarily disabled during refactoring. Use PDF export instead.');
             }
         } catch (error) {
             console.error(`Error generating ${type}:`, error);
@@ -182,26 +167,26 @@ const StudyNotes: React.FC<StudyNotesProps> = ({ notes }) => {
                 <header className="flex items-center justify-between p-4 border-b border-white/10">
                     <h2 className="text-xl font-bold text-white">{notes.title}</h2>
                     <div className="flex items-center gap-2">
-                        <button onClick={handlePlayRequest} disabled={audioState.isLoading} className="p-2 rounded-md hover:bg-white/10 text-gray-300 hover:text-white transition-colors disabled:opacity-50">
+                        <button onClick={handlePlayRequest} disabled={audioState.isLoading} className="p-2 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-colors disabled:opacity-50">
                            {audioState.isLoading ? <div className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin"></div> : <SpeakerIcon className="w-5 h-5" />}
                         </button>
                         <div className="relative">
-                            <button onClick={() => setIsDownloadMenuOpen(prev => !prev)} disabled={isDownloading} className="flex items-center gap-2 px-3 py-1.5 text-sm bg-background hover:bg-white/10 rounded-md transition-colors disabled:opacity-50">
+                            <button onClick={() => setIsDownloadMenuOpen(prev => !prev)} disabled={isDownloading} className="flex items-center gap-2 px-3 py-1.5 text-sm bg-background hover:bg-white/10 rounded-xl transition-colors disabled:opacity-50 text-white">
                                 <DownloadIcon className="w-4 h-4" />
                                 <span>Download</span>
                             </button>
                             {isDownloadMenuOpen && (
-                                <div className="absolute top-full right-0 mt-2 w-32 bg-background border border-white/10 rounded-md shadow-lg z-10 animate-fade-in">
-                                    <button onClick={() => handleDownload('pdf')} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-white/10">
+                                <div className="absolute top-full right-0 mt-2 w-32 bg-background border border-white/10 rounded-xl shadow-lg z-10 animate-fade-in">
+                                    <button onClick={() => handleDownload('pdf')} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-white/10 text-white first:rounded-t-xl">
                                         <FileTextIcon className="w-4 h-4" /> PDF
                                     </button>
-                                    <button onClick={() => handleDownload('word')} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-white/10">
+                                    <button onClick={() => handleDownload('word')} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-white/10 text-white last:rounded-b-xl">
                                         <FileWordIcon className="w-4 h-4" /> Word
                                     </button>
                                 </div>
                             )}
                         </div>
-                        <button onClick={() => setIsExpanded(false)} className="p-2 rounded-md hover:bg-white/10">
+                        <button onClick={() => setIsExpanded(false)} className="p-2 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-colors">
                             <XIcon className="w-5 h-5" />
                         </button>
                     </div>
@@ -231,15 +216,15 @@ const StudyNotes: React.FC<StudyNotesProps> = ({ notes }) => {
     ) : null;
 
     return (
-        <div className="w-full my-2 p-4 rounded-lg bg-background/50 border border-white/10">
+        <div className="w-full my-2 p-4 rounded-xl bg-background/50 border border-white/10">
             <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold text-primary-200">{notes.title}</h3>
                 <button
                     onClick={() => setIsExpanded(true)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-xs bg-surface hover:bg-white/10 rounded-md transition-colors"
+                    className="flex items-center gap-2 px-3 py-1.5 text-xs bg-surface hover:bg-white/10 rounded-xl transition-colors text-white"
                 >
                     <ExpandIcon className="w-4 h-4" />
-                    Expand
+                    <span>Expand</span>
                 </button>
             </div>
             <div className="mt-2 text-sm text-gray-300 max-h-32 overflow-hidden relative">

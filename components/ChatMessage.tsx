@@ -44,10 +44,10 @@ const ThinkingAccordion: React.FC<{ content: string }> = ({ content }) => {
 const ChatMessage: React.FC<ChatMessageProps> = ({ message, onAction }) => {
     const isUser = message.sender === Sender.User;
 
-    const containerClasses = isUser ? 'flex justify-end' : 'flex items-start space-x-4';
+    const containerClasses = isUser ? 'flex justify-end animate-slide-up' : 'flex items-start space-x-4 animate-slide-up';
     const bubbleClasses = isUser
-        ? 'bg-primary-600 text-white rounded-l-2xl rounded-t-2xl'
-        : 'bg-surface/90 backdrop-blur-sm text-gray-200 rounded-r-2xl rounded-t-2xl shadow-md border border-white/5';
+        ? 'bg-gradient-to-br from-primary-600 to-primary-700 text-white rounded-l-2xl rounded-t-2xl shadow-lg shadow-primary-500/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/30'
+        : 'bg-transparent text-gray-200 transition-all duration-300';
 
     const content = message.text;
     const contextForActions = message.actionContext ?? content;
@@ -55,11 +55,11 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onAction }) => {
     return (
         <div className={containerClasses}>
             {!isUser && (
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white">
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
                     <LightbulbIcon className="w-6 h-6" />
                 </div>
             )}
-            <div className="flex flex-col items-start max-w-lg lg:max-w-3xl">
+            <div className="flex flex-col items-start max-w-lg lg:max-w-5xl">
                 <div className={`p-4 ${bubbleClasses}`}>
                     {content && (
                         <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none prose-p:my-2 prose-headings:my-3 prose-a:text-primary-300 hover:prose-a:underline w-full">
