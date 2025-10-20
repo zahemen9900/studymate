@@ -42,7 +42,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, currentS
             >
                 <header className="flex items-center justify-between p-4 border-b border-white/10">
                     <h2 className="text-xl font-bold text-white">Settings</h2>
-                    <button onClick={onClose} className="p-2 rounded-md hover:bg-white/10">
+                    <button onClick={onClose} className="p-2 rounded-md hover:bg-white/10 text-gray-300 hover:text-white transition-colors">
                         <XIcon className="w-5 h-5" />
                     </button>
                 </header>
@@ -57,7 +57,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, currentS
                             type="text"
                             value={settings.nickname}
                             onChange={(e) => setSettings(prev => ({...prev, nickname: e.target.value}))}
-                            className="w-full px-3 py-2 bg-background border border-white/20 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"
+                            className="w-full px-3 py-2 bg-background border border-white/20 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition text-white"
                             placeholder="How should the AI address you?"
                         />
                     </div>
@@ -66,12 +66,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, currentS
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                             AI Tone
                         </label>
-                        <div className="grid grid-cols-3 gap-2 p-1 bg-background rounded-lg border border-white/20">
+                        <div className="grid grid-cols-3 gap-2 p-1 bg-background rounded-xl border border-white/20">
                             {tones.map(tone => (
                                 <button
                                     key={tone}
                                     onClick={() => handleToneChange(tone)}
-                                    className={`px-3 py-2 text-sm font-semibold rounded-md transition-colors ${
+                                    className={`px-3 py-2 text-sm font-semibold rounded-xl transition-colors ${
                                         settings.tone === tone 
                                         ? 'bg-primary-600 text-white' 
                                         : 'bg-transparent text-gray-300 hover:bg-white/10'
@@ -92,7 +92,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, currentS
                             rows={4}
                             value={settings.customInstructions}
                             onChange={(e) => setSettings(prev => ({...prev, customInstructions: e.target.value}))}
-                            className="w-full px-3 py-2 bg-background border border-white/20 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition resize-none"
+                            className="w-full px-3 py-2 bg-background border border-white/20 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition resize-none text-white"
                             placeholder="e.g., 'Always use analogies related to cooking.' or 'Focus on practical applications.'"
                         />
                     </div>
@@ -101,7 +101,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, currentS
                 <footer className="p-4 bg-background/50 border-t border-white/10 flex justify-end">
                     <button
                         onClick={handleSave}
-                        className="px-6 py-2 bg-primary-600 text-white font-bold rounded-lg shadow-lg shadow-primary-500/10 hover:bg-primary-700 focus:outline-none focus:ring-4 focus:ring-primary-500/50 transition-all duration-300"
+                        className="px-6 py-2.5 bg-primary-600 text-white font-bold rounded-xl shadow-lg shadow-primary-500/10 hover:bg-primary-700 focus:outline-none focus:ring-4 focus:ring-primary-500/50 transition-all duration-300"
                     >
                         Save Changes
                     </button>

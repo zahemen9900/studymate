@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import cytoscape from 'cytoscape';
+import cola from 'cytoscape-cola';
 import { KnowledgeGraphData } from '../types';
 import { ExpandIcon, XIcon } from './Icons';
 
-// Declare Cytoscape from CDN for TypeScript
-declare var cytoscape: any;
-declare var cytoscapeCola: any;
+// Register cola layout extension
+cytoscape.use(cola);
 
 interface CustomKnowledgeGraphProps {
     graphData: KnowledgeGraphData;
@@ -17,18 +18,12 @@ const CustomKnowledgeGraph: React.FC<CustomKnowledgeGraphProps> = ({ graphData, 
     const cyRef = useRef<any>(null);
 
     useEffect(() => {
-        if (!containerRef.current || !graphData || !cytoscape || !cytoscapeCola) return;
-
-        // Register the cola layout extension if it hasn't been registered yet.
-        // This is a robust way to ensure the layout is available.
-        if (typeof cytoscape('core', 'cola') === 'undefined') {
-            cytoscape.use(cytoscapeCola);
-        }
+        if (!containerRef.current || !graphData) return;
 
         // Combine nodes and edges for Cytoscape
         const elements = [
-            ...graphData.nodes.map(n => ({ group: 'nodes', ...n })),
-            ...graphData.edges.map(e => ({ group: 'edges', ...e }))
+            ...graphData.nodes.map(n => ({ group: 'nodes' as const, ...n })),
+            ...graphData.edges.map(e => ({ group: 'edges' as const, ...e }))
         ];
 
         // Theme-matching stylesheet for the graph
@@ -147,7 +142,7 @@ const KnowledgeGraph: React.FC<{ graphData: KnowledgeGraphData }> = ({ graphData
             <div className="relative w-full max-w-6xl h-[90vh] bg-background rounded-xl shadow-2xl flex flex-col border border-white/10">
                 <header className="flex items-center justify-between p-3 border-b border-white/10">
                     <h2 className="text-lg font-bold text-white">Knowledge Graph</h2>
-                    <button onClick={() => setIsExpanded(false)} className="p-2 rounded-md hover:bg-white/10">
+                    <button onClick={() => setIsExpanded(false)} className="p-2 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-colors">
                         <XIcon className="w-5 h-5" />
                     </button>
                 </header>
@@ -160,19 +155,19 @@ const KnowledgeGraph: React.FC<{ graphData: KnowledgeGraphData }> = ({ graphData
     ) : null;
 
     return (
-        <div className="w-full my-2 p-4 rounded-lg bg-background/50 border border-white/10">
+        <div className="w-full my-2 p-4 rounded-xl bg-background/50 border border-white/10">
             <div className="flex justify-between items-center mb-2">
                 <h3 className="text-base font-bold text-primary-200">Knowledge Graph</h3>
                 <button
                     onClick={() => setIsExpanded(true)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-xs bg-surface hover:bg-white/10 rounded-md transition-colors"
+                    className="flex items-center gap-2 px-3 py-1.5 text-xs bg-surface hover:bg-white/10 rounded-xl transition-colors text-white"
                 >
                     <ExpandIcon className="w-4 h-4" />
-                    Expand
+                    <span>Expand</span>
                 </button>
             </div>
             <div 
-                className="relative w-full h-64 rounded-md overflow-hidden bg-background/50 cursor-pointer" 
+                className="relative w-full h-64 rounded-xl overflow-hidden bg-background/50 cursor-pointer" 
                 onClick={() => setIsExpanded(true)}
             >
                  <CustomKnowledgeGraph graphData={graphData} isInteractive={false} />

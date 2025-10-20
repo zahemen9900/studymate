@@ -65,7 +65,7 @@ const Quiz: React.FC<QuizProps> = ({ quizData }) => {
                 </div>
                  <button
                     onClick={handleRetry}
-                    className="w-full flex items-center justify-center mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+                    className="w-full flex items-center justify-center mt-4 px-4 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
                 >
                     <ArrowPathIcon className="w-5 h-5 mr-2" />
                     Try Again
@@ -85,7 +85,7 @@ const Quiz: React.FC<QuizProps> = ({ quizData }) => {
                         <button
                             key={index}
                             onClick={() => handleAnswerSelect(option)}
-                            className={`w-full text-left p-3 rounded-lg border-2 transition-all duration-200 ${
+                            className={`w-full text-left p-3 rounded-xl border-2 transition-all duration-200 ${
                                 isSelected 
                                 ? 'bg-primary-900/50 border-primary-500' 
                                 : 'bg-gray-700/50 border-transparent hover:border-primary-400'
@@ -99,7 +99,7 @@ const Quiz: React.FC<QuizProps> = ({ quizData }) => {
             <button
                 onClick={handleNext}
                 disabled={!selectedAnswers[currentQuestionIndex]}
-                className="w-full mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
+                className="w-full mt-4 px-4 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
             >
                 {currentQuestionIndex < quizData.questions.length - 1 ? 'Next Question' : 'Finish Quiz'}
             </button>
